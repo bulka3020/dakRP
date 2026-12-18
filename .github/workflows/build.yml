@@ -16,8 +16,6 @@ jobs:
             exit 1
           fi
           unzip -o dakRP.zip
-          # если архив распаковался без папки dakRP — раскомментируй:
-          # ls -R .
 
       - name: Fix manifest for Android 12+
         run: |
@@ -30,13 +28,15 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build APK
         run: |
           cd dakRP
           gradle wrapper --gradle-version 8.2
+          chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
