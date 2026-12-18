@@ -26,19 +26,14 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android platform and build-tools
-        run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.2'
+      - name: Accept licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Build APK
         run: |
           cd dakRP
-          gradle assembleDebug
+          gradle wrapper --gradle-version 8.2
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
