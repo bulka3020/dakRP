@@ -21,6 +21,15 @@ jobs:
         run: |
           sed -i 's/<activity/<activity android:exported="true"/g' dakRP/app/src/main/AndroidManifest.xml
 
+      - name: Patch Java compile error
+        run: |
+          # Убираем несуществующее поле depthWrite у BlendingAttribute
+          sed -i '/blend\.depthWrite = false;/d' dakRP/app/src/main/java/com/dakrp/game/DakRPGame.java
+
+      - name: Suppress compileSdk warning
+        run: |
+          echo "android.suppressUnsupportedCompileSdk=34" >> dakRP/gradle.properties
+
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
