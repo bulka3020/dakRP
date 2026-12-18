@@ -11,27 +11,29 @@ jobs:
       - name: Unzip project
         run: |
           ls -la
+          if [ ! -f dakRP.zip ]; then
+            echo "::error::dakRP.zip не найден в корне репозитория"
+            exit 1
+          fi
           unzip -o dakRP.zip
+          # если архив распаковался без папки dakRP — раскомментируй:
+          # ls -R .
 
       - name: Fix manifest for Android 12+
         run: |
-          sed -i 's/<activity/<activity android:exported="true"/' dakRP/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity/<activity android:exported="true"/g' dakRP/app/src/main/AndroidManifest.xml
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android platform and build-tools
-        timeout-minutes: 10
+      - name: Install Android SDK packages
         run: |
-          # Принимаем лицензии без интерактивного ввода
           yes | sdkmanager --licenses > /dev/null || true
-          # Устанавливаем ТОЛЬКО нужные пакеты, без удалённого "tools"
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build APK
-        timeout-minutes: 15
         run: |
           cd dakRP
           gradle wrapper --gradle-version 8.2
